@@ -11,9 +11,10 @@ const int value_length = 166;
 const int temperature_offset = 40;
 double min_measurement = DBL_MAX;
 double max_measurement = 0;
-int number_of_measurements = 20;
+int number_of_measurements = 50;
 int voltage = 3312;
 int seconds_delay = 30;
+int resistor = 27000;
 
 const char* groupid = 0;
 
@@ -55,16 +56,14 @@ int find_index_of_next_lower_value(double resistor_value) {
 }
 
 double calculate_resistor(int measured_value, double total_voltage) {
-  double systemresistance = 0;
-  double resistor_value = 10000 + systemresistance;
-  return measured_value * resistor_value / (total_voltage - measured_value);
+  return measured_value * resistor / (total_voltage - measured_value);
 }
 
-double calculate_temperature(double resistorValue) {
+double calculate_temperature(double resistor_value) {
   double a = 30280.449270908655;
   double b = -0.05539113530083658;
   double c = 2444.501222070562;
-  return log((resistorValue - c) / a) / b;
+  return log((resistor_value - c) / a) / b;
 }
 
 double calculate_temperature_from_resistor_value(double resistor_value) {
@@ -185,10 +184,10 @@ void setup() {
   pinMode(voltage_pin, INPUT);
   pinMode(reading_pin, INPUT);
   double read_values = get_readings();
-  double resistor_value = read_values / (number_of_measurements - 2);  // take into account the removed min and max
-  double exp_temperature = calculate_temperature(resistor_value);
-  double lin_temperature = calculate_temperature_from_resistor_value(resistor_value);
-  preatty_print(voltage, resistor_value, exp_temperature, lin_temperature);
+  double thermistor_value = read_values / (number_of_measurements - 2);  // take into account the removed min and max
+  double exp_temperature = calculate_temperature(thermistor_value);
+  double lin_temperature = calculate_temperature_from_resistor_value(thermistor_value);
+  preatty_print(voltage, thermistor_value, exp_temperature, lin_temperature);
 
   char timestamp[100];
 
