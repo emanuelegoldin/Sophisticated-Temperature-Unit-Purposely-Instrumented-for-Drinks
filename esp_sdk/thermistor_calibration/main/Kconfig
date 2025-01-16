@@ -1,0 +1,49 @@
+menu "LPSD configuration"
+    config LPSD_GROUP_ID
+        int "Group id"
+        default 0
+    
+    config LPSD_PERMASENSE_SERVER_HOST
+        string "Permasense server"
+        default "pbl.permasense.uibk.ac.at"
+    
+    config LPSD_PERMASENSE_SERVER_PORT
+        int "Permasense port"
+        default 22504
+    
+    config LPSD_WIFI_SSID
+        string "WiFi SSID"
+        default "lpsd"
+        help
+            SSID (network name) to connect to.
+    
+    config LPSD_WIFI_PASSWORD
+        string "WiFi Password"
+        default "lpsd2024"
+        help
+            WiFi password (WPA or WPA2).
+
+    config LPSD_RESISTOR
+        int "Resistor value (Ohm)"
+        default 27000
+    
+    config LPSD_MEASUREMENTS
+        int "Number of measurements"
+        default 50
+
+    config LPSD_VOLTAGE
+        int "Expected Vin"
+        default 3312
+    
+    config LPSD_SECONDS_DELAY
+        int "Wake-up timer delay"
+        default 30
+
+    config LPSD_SLEEP_SECONDS
+        int "Sleep time"
+        default 60
+
+    config LPSD_MAX_RETRY
+        int "Max retry"
+        default 5
+endmenu
