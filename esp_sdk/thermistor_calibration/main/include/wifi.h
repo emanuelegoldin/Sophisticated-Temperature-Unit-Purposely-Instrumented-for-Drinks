@@ -12,12 +12,6 @@
 
 #define WIFI_SSID           CONFIG_LPSD_WIFI_SSID
 #define WIFI_PASS           CONFIG_LPSD_WIFI_PASSWORD
-#define GROUP_ID            CONFIG_LPSD_GROUP_ID
-#define HOST                CONFIG_LPSD_PERMASENSE_SERVER_HOST
-#define PORT                CONFIG_LPSD_PERMASENSE_SERVER_PORT
-#define RESISTOR            CONFIG_LPSD_RESISTOR
-#define VOLTAGE             CONFIG_LPSD_VOLTAGE
-#define MEASUREMENTS        CONFIG_LPSD_MEASUREMENTS
 #define SECONDS_DELAY       CONFIG_LPSD_SECONDS_DELAY
 #define WIFI_MAXIMUM_RETRY  CONFIG_LPSD_MAX_RETRY
 
@@ -30,7 +24,7 @@ static int s_retry_num = 0;
 
 
 void init_wifi(void);
-void connect(void);
+void connect_to_wifi(void);
 void disconnect(void);
 
 #endif

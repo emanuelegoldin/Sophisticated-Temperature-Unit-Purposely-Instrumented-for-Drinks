@@ -1,6 +1,10 @@
 #include "wifi.h"
 
-static void event_handler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data)
+/**
+ * @brief Event group
+ * @details Allow asynchronous process of events
+ */
+static void wifi_sta_connection_event_handler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data)
 {
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
         esp_wifi_connect();
@@ -8,11 +12,15 @@ static void event_handler(void* arg, esp_event_base_t event_base, int32_t event_
         if (s_retry_num < WIFI_MAXIMUM_RETRY) {
             esp_wifi_connect();
             s_retry_num++;
+            #ifdef DEBUG
             ESP_LOGI("WIFI", "retry to connect to the AP");
+            #endif
         } else {
             xEventGroupSetBits(s_wifi_event_group, WIFI_FAIL_BIT);
         }
+        #ifdef DEBUG
         ESP_LOGI("WIFI", "connect to the AP fail");
+        #endif
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         s_retry_num = 0;
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
@@ -33,14 +41,16 @@ void init_wifi()
 
     esp_event_handler_instance_t instance_any_id;
     esp_event_handler_instance_t instance_got_ip;
+
+    // register event handler for wifi and ip events
     ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
-                                                        ESP_EVENT_ANY_ID,
-                                                        &event_handler,
+                                                        ESP_EVENT_ANY_ID,                   // track start connection and failed attempts
+                                                        &wifi_sta_connection_event_handler,
                                                         NULL,
                                                         &instance_any_id));
     ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT,
-                                                        IP_EVENT_STA_GOT_IP,
-                                                        &event_handler,
+                                                        IP_EVENT_STA_GOT_IP,                // track successful connection (i.e., IP was obtained)
+                                                        &wifi_sta_connection_event_handler,
                                                         NULL,
                                                         &instance_got_ip));
 
@@ -55,21 +65,19 @@ void init_wifi()
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config) );
     ESP_ERROR_CHECK(esp_wifi_start());
 
+    #ifdef DEBUG
     ESP_LOGI(TAG, "wifi_init finished.");
+    #endif
 }
 
-void connect()
+void connect_to_wifi()
 {
-    /* Waiting until either the connection is established (WIFI_CONNECTED_BIT) or connection failed for the maximum
-     * number of re-tries (WIFI_FAIL_BIT). The bits are set by event_handler() */
-    EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group,
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group,      // sync with the event handler
             WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
             pdFALSE,
             pdFALSE,
             portMAX_DELAY);
 
-    /* xEventGroupWaitBits() returns the bits before the call returned, hence we can test which event actually
-     * happened. */
     if (bits & WIFI_CONNECTED_BIT) {
         ESP_LOGI(TAG, "connected to ap SSID:%s password:%s",
                  WIFI_SSID, WIFI_PASS);
@@ -79,4 +87,12 @@ void connect()
     } else {
         ESP_LOGE(TAG, "UNEXPECTED EVENT");
     }
+}
+
+void disconnect()
+{
+    esp_wifi_disconnect();
+    ESP_ERROR_CHECK(esp_wifi_stop());
+    ESP_ERROR_CHECK(esp_wifi_deinit());
+    vEventGroupDelete(s_wifi_event_group);
 }
