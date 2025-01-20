@@ -4,14 +4,14 @@
 #include <stdlib.h>
 #include <math.h>
 #include <float.h>
-#include "driver/adc.h"
+#include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"	
 
 #define RESISTOR            CONFIG_LPSD_RESISTOR
 #define VOLTAGE             CONFIG_LPSD_VOLTAGE
 #define MEASUREMENTS        CONFIG_LPSD_MEASUREMENTS
-#define READING_PIN         ADC1_CHANNEL_4 // GPIO4
-#define VOLTAGE_PIN         ADC1_CHANNEL_3 // GPIO3
+#define READING_PIN         ADC_CHANNEL_4 // GPIO4
+#define VOLTAGE_PIN         ADC_CHANNEL_3 // GPIO3
 
 #define A 30280.449270908655
 #define B -0.05539113530083658
@@ -45,5 +45,6 @@ float calculate_temperature_from_resistor_value(float resistor_value);
 float calculate_temperature(float resistor_value);
 float n_measurements_avg();
 char* print_temperature(float temperature);
+void adc_cleanup();
 
 #endif
