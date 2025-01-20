@@ -12,15 +12,10 @@
 
 #define WIFI_SSID           CONFIG_LPSD_WIFI_SSID
 #define WIFI_PASS           CONFIG_LPSD_WIFI_PASSWORD
-#define SECONDS_DELAY       CONFIG_LPSD_SECONDS_DELAY
 #define WIFI_MAXIMUM_RETRY  CONFIG_LPSD_MAX_RETRY
 
-static EventGroupHandle_t s_wifi_event_group;
 #define WIFI_CONNECTED_BIT BIT0
 #define WIFI_FAIL_BIT      BIT1
-
-static const char *TAG = "wifi_station";
-static int s_retry_num = 0;
 
 
 void init_wifi(void);

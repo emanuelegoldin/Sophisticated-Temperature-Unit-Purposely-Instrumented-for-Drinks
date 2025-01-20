@@ -1,5 +1,10 @@
 #include "wifi.h"
 
+
+static EventGroupHandle_t s_wifi_event_group;
+static const char *WIFI_TAG = "wifi_station";
+static int s_retry_num = 0;
+
 /**
  * @brief Event group
  * @details Allow asynchronous process of events
@@ -66,7 +71,7 @@ void init_wifi()
     ESP_ERROR_CHECK(esp_wifi_start());
 
     #ifdef DEBUG
-    ESP_LOGI(TAG, "wifi_init finished.");
+    ESP_LOGI(WIFI_TAG, "wifi_init finished.");
     #endif
 }
 
@@ -79,13 +84,13 @@ void connect_to_wifi()
             portMAX_DELAY);
 
     if (bits & WIFI_CONNECTED_BIT) {
-        ESP_LOGI(TAG, "connected to ap SSID:%s password:%s",
+        ESP_LOGI(WIFI_TAG, "connected to ap SSID:%s password:%s",
                  WIFI_SSID, WIFI_PASS);
     } else if (bits & WIFI_FAIL_BIT) {
-        ESP_LOGI(TAG, "Failed to connect to SSID:%s, password:%s",
+        ESP_LOGI(WIFI_TAG, "Failed to connect to SSID:%s, password:%s",
                  WIFI_SSID, WIFI_PASS);
     } else {
-        ESP_LOGE(TAG, "UNEXPECTED EVENT");
+        ESP_LOGE(WIFI_TAG, "UNEXPECTED EVENT");
     }
 }
 

@@ -7,12 +7,9 @@
 #include "socket.h"
 #include "esp_sleep.h"
 
-////////////////////////////////////
-//             Wifi               //
-////////////////////////////////////
+#define SECONDS_DELAY       CONFIG_LPSD_SECONDS_DELAY
 
 RTC_DATA_ATTR static bool first_execution = true;
-RTC_DATA_ATTR static int timestamp = 0;
 
 void app_main(void)
 {
@@ -44,12 +41,14 @@ void app_main(void)
     float temperature = n_measurements_avg();
     char* temp = print_temperature(temperature);
     ESP_LOGI("temp", "Temperature: %s", temp);
+    free(temp);
 
     // send data
     send_data(timestamp, temperature);
 
     // Enter deep sleep
     disconnect();
-    esp_sleep_enable_timer_wakeup(30 * 1000000);
+    adc_cleanup();
+    esp_sleep_enable_timer_wakeup(SECONDS_DELAY * 1000000);
     esp_deep_sleep_start();
 }
